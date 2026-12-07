@@ -1,16 +1,12 @@
-{{- $n := add (.Page.Scratch.Get "usgFigCount" | default 0) 1 -}}
-{{- .Page.Scratch.Set "usgFigCount" $n -}}
-{{- $figLabel := printf "FIG. %02d" $n -}}
+{{- $n := add (.Page.Scratch.Get "figCount" | default 0) 1 -}}
+{{- .Page.Scratch.Set "figCount" $n -}}
 {{- $alt := .Text | strings.TrimSpace -}}
 {{- $title := .Title | strings.TrimSpace -}}
-{{- $showAltInHeader := and (ne $alt "") (le (len $alt) 28) (eq $title "") -}}
-{{- $caption := "" -}}
-{{- if ne $title "" -}}
-  {{- $caption = $title -}}
-{{- else if gt (len $alt) 28 -}}
-  {{- $caption = $alt -}}
-{{- end -}}
+{{- $header := printf "FIG. %02d" $n -}}
+{{- if and (ne $alt "") (le (len $alt) 28) (eq $title "") }}{{ $header = printf "%s - %s" $header (upper $alt) }}{{ end -}}
+{{- $caption := cond (ne $title "") $title (cond (gt (len $alt) 28) $alt "") -}}
 {{- $loading := cond (eq $n 1) "eager" "lazy" -}}
+{{- $fp := cond (eq $n 1) ` fetchpriority="high"` "" -}}
 {{- $res := resources.Get (strings.TrimPrefix "/" .Destination) -}}
 {{- $imgTag := "" -}}
 {{- if and $res (ne $res.MediaType.SubType "svg") -}}
@@ -24,45 +20,24 @@
     {{- end -}}
   {{- end -}}
   {{- $srcset = $srcset | append (printf "%s %dw" $default.RelPermalink $default.Width) -}}
-  {{- $fp := cond (eq $n 1) ` fetchpriority="high"` "" -}}
   {{- $imgTag = printf `<img src="%s" srcset="%s" sizes="(max-width: 896px) calc(100vw - 66px), 846px" width="%d" height="%d" alt="%s" loading="%s"%s decoding="async">` ($default.RelPermalink | htmlEscape) (delimit $srcset ", " | htmlEscape) $default.Width $default.Height ($alt | htmlEscape) $loading $fp -}}
 {{- else if and $res (eq $res.MediaType.SubType "svg") -}}
   {{- $vb := findRESubmatch `viewBox="[\d.\-]+\s+[\d.\-]+\s+([\d.]+)\s+([\d.]+)"` $res.Content 1 -}}
   {{- $dims := "" -}}
   {{- if $vb -}}
     {{- $m := index $vb 0 -}}
-    {{- $w := int (math.Round (float (index $m 1))) -}}
-    {{- $h := int (math.Round (float (index $m 2))) -}}
-    {{- $dims = printf ` width="%d" height="%d"` $w $h -}}
+    {{- $dims = printf ` width="%d" height="%d"` (int (math.Round (float (index $m 1)))) (int (math.Round (float (index $m 2)))) -}}
   {{- end -}}
-  {{- $fp := cond (eq $n 1) ` fetchpriority="high"` "" -}}
   {{- $imgTag = printf `<img src="%s"%s alt="%s" loading="%s"%s decoding="async">` ($res.RelPermalink | htmlEscape) $dims ($alt | htmlEscape) $loading $fp -}}
 {{- else -}}
-  {{- $fp := cond (eq $n 1) ` fetchpriority="high"` "" -}}
   {{- $imgTag = printf `<img src="%s" alt="%s" loading="%s"%s decoding="async">` (.Destination | safeURL | htmlEscape) ($alt | htmlEscape) $loading $fp -}}
 {{- end -}}
-{{- if .IsBlock -}}
-<figure class="usg-figure">
-  <div class="usg-figure-bar">
-    <span class="t-mono-sm uppercase">{{ $figLabel }}{{ if $showAltInHeader }} - {{ upper $alt }}{{ end }}</span>
-  </div>
-  <div class="usg-figure-media">
-    {{ $imgTag | safeHTML }}
-  </div>
-  {{- with $caption }}
-  <figcaption class="usg-figure-caption">{{ . }}</figcaption>
-  {{- end }}
-</figure>
-{{- else -}}
-<span class="usg-figure usg-figure-inline">
-  <span class="usg-figure-bar">
-    <span class="t-mono-sm uppercase">{{ $figLabel }}{{ if $showAltInHeader }} - {{ upper $alt }}{{ end }}</span>
-  </span>
-  <span class="usg-figure-media">
-    {{ $imgTag | safeHTML }}
-  </span>
-  {{- with $caption }}
-  <span class="usg-figure-caption">{{ . }}</span>
-  {{- end }}
-</span>
-{{- end -}}
+{{- $wrapTag := cond .IsBlock "figure" "span" -}}
+{{- $barTag := cond .IsBlock "div" "span" -}}
+{{- $capTag := cond .IsBlock "figcaption" "span" -}}
+{{- $wrapClass := cond .IsBlock "figure" "figure figure-inline" -}}
+{{- printf `<%s class="%s">` $wrapTag $wrapClass | safeHTML -}}
+  {{- printf `<%s class="figure-bar"><span class="label">%s</span></%s>` $barTag ($header | htmlEscape) $barTag | safeHTML -}}
+  {{- printf `<%s class="figure-media">%s</%s>` $barTag $imgTag $barTag | safeHTML -}}
+  {{- with $caption }}{{ printf `<%s class="figure-caption">%s</%s>` $capTag (. | htmlEscape) $capTag | safeHTML }}{{ end -}}
+{{- printf `</%s>` $wrapTag | safeHTML -}}

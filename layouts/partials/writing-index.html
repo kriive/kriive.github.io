@@ -4,104 +4,79 @@
 {{- $total := len $pages -}}
 {{- $writeups := len (where $pages "Params.kind" "writeup") -}}
 {{- $essays := len (where $pages "Params.kind" "essay") -}}
-{{- $totalPages := 1 -}}
-{{- if gt $total 0 -}}
-  {{- $totalPages = div (add $total (sub $pageSize 1)) $pageSize -}}
-{{- end -}}
+{{- $totalPages := cond (gt $total 0) (div (add $total (sub $pageSize 1)) $pageSize) 1 -}}
 {{- $initialEnd := cond (lt $total $pageSize) $total $pageSize -}}
 {{- $initialStart := cond (gt $total 0) 1 0 -}}
-<section id="writing-index" data-page-size="{{ $pageSize }}" aria-label="Writing index" class="usg-index-section">
-  <div class="usg-index-header">
-    <h2 class="t-headline-md uppercase">{{ $heading }}</h2>
-    <div class="usg-filter-group" role="group" aria-label="Filter entries by type">
-      <button type="button" data-filter="all" aria-pressed="true" class="filter-btn usg-btn usg-filter-btn is-active">
-        <span>ALL</span>
-        <span class="tabular-nums">[{{ printf "%02d" $total }}]</span>
+<section id="writing-index" data-page-size="{{ $pageSize }}" aria-label="Writing index" class="index-section">
+  <div class="index-header">
+    <h2 class="headline-md uppercase">{{ $heading }}</h2>
+    <div class="filter-group" role="group" aria-label="Filter entries by type">
+      <button type="button" data-filter="all" aria-pressed="true" class="filter-btn btn is-active">
+        <span>ALL</span><span class="tabular-nums">[{{ printf "%02d" $total }}]</span>
       </button>
-      <button type="button" data-filter="writeup" aria-pressed="false" class="filter-btn usg-btn usg-filter-btn">
-        <span>WRITEUPS</span>
-        <span class="tabular-nums">[{{ printf "%02d" $writeups }}]</span>
+      <button type="button" data-filter="writeup" aria-pressed="false" class="filter-btn btn">
+        <span>WRITEUPS</span><span class="tabular-nums">[{{ printf "%02d" $writeups }}]</span>
       </button>
-      <button type="button" data-filter="essay" aria-pressed="false" class="filter-btn usg-btn usg-filter-btn">
-        <span>ESSAYS</span>
-        <span class="tabular-nums">[{{ printf "%02d" $essays }}]</span>
+      <button type="button" data-filter="essay" aria-pressed="false" class="filter-btn btn">
+        <span>ESSAYS</span><span class="tabular-nums">[{{ printf "%02d" $essays }}]</span>
       </button>
     </div>
   </div>
 
-  <!-- Desktop Table -->
-  <div class="usg-table-wrap">
-    <table class="usg-table">
+  <div class="table-wrap">
+    <table class="index-table">
       <thead>
         <tr>
-          <th scope="col" tabindex="0" aria-sort="descending" data-sort-col="date" data-col-idx="0" class="usg-col-date">
-            DATE<span class="sort-ind"> ▼</span>
-          </th>
-          <th scope="col" tabindex="0" aria-sort="none" data-sort-col="class" data-col-idx="1" class="usg-col-class">
-            CLASS<span class="sort-ind"></span>
-          </th>
-          <th scope="col" tabindex="0" aria-sort="none" data-sort-col="title" data-col-idx="2">
-            TITLE<span class="sort-ind"></span>
-          </th>
-          <th scope="col" tabindex="0" aria-sort="none" data-sort-col="words" data-col-idx="3" class="usg-col-words">
-            WORDS<span class="sort-ind"></span>
-          </th>
+          <th scope="col" tabindex="0" aria-sort="descending" data-sort-col="date" data-col-idx="0" class="label col-date">DATE<span class="sort-ind"> ▼</span></th>
+          <th scope="col" tabindex="0" aria-sort="none" data-sort-col="class" data-col-idx="1" class="label col-class">CLASS<span class="sort-ind"></span></th>
+          <th scope="col" tabindex="0" aria-sort="none" data-sort-col="title" data-col-idx="2" class="label">TITLE<span class="sort-ind"></span></th>
+          <th scope="col" tabindex="0" aria-sort="none" data-sort-col="words" data-col-idx="3" class="label col-words">WORDS<span class="sort-ind"></span></th>
         </tr>
       </thead>
       <tbody id="post-rows">
         {{- range $i, $p := $pages -}}
         {{- $kind := $p.Params.kind | default "essay" | lower -}}
-        {{- $badgeLabel := cond (eq $kind "writeup") "WRITEUP" "ESSAY" -}}
+        {{- $badge := cond (eq $kind "writeup") "WRITEUP" "ESSAY" -}}
         <tr data-kind="{{ $kind }}" data-url="{{ $p.RelPermalink }}"{{ if ge $i $pageSize }} class="hidden"{{ end }}>
-          <td class="t-mono-md tabular-nums">{{ $p.Date.Format "2006-01-02" }}</td>
-          <td>
-            <span class="usg-badge {{ if eq $kind "writeup" }}usg-badge-writeup{{ else }}usg-badge-essay{{ end }}">{{ $badgeLabel }}</span>
-          </td>
-          <td>
-            <a href="{{ $p.RelPermalink }}" class="usg-row-link">{{ $p.Title }}</a>
-          </td>
-          <td class="t-mono-md tabular-nums">{{ lang.FormatNumber 0 $p.WordCount }}</td>
+          <td class="mono-md tabular-nums">{{ $p.Date.Format "2006-01-02" }}</td>
+          <td><span class="badge badge-{{ $badge | lower }}">{{ $badge }}</span></td>
+          <td><a href="{{ $p.RelPermalink }}" class="row-link">{{ $p.Title }}</a></td>
+          <td class="mono-md tabular-nums">{{ lang.FormatNumber 0 $p.WordCount }}</td>
         </tr>
         {{- else -}}
-        <tr>
-          <td colspan="4" class="usg-empty-row">No entries recorded.</td>
-        </tr>
+        <tr><td colspan="4" class="empty-row">No entries recorded.</td></tr>
         {{- end -}}
       </tbody>
     </table>
   </div>
 
-  <!-- Mobile Stacked Cards -->
-  <div id="mobile-post-list" class="usg-mobile-list">
+  <div id="mobile-post-list" class="mobile-list">
     {{- range $i, $p := $pages -}}
     {{- $kind := $p.Params.kind | default "essay" | lower -}}
-    {{- $badgeLabel := cond (eq $kind "writeup") "WRITEUP" "ESSAY" -}}
-    <article data-kind="{{ $kind }}" data-url="{{ $p.RelPermalink }}" class="usg-mobile-card{{ if ge $i $pageSize }} hidden{{ end }}">
-      <div class="usg-mobile-card-top">
-        <span class="usg-badge {{ if eq $kind "writeup" }}usg-badge-writeup{{ else }}usg-badge-essay{{ end }}">{{ $badgeLabel }}</span>
-        <span class="usg-mobile-card-meta">{{ $p.Date.Format "2006-01-02" }} - {{ lang.FormatNumber 0 $p.WordCount }}W</span>
+    {{- $badge := cond (eq $kind "writeup") "WRITEUP" "ESSAY" -}}
+    <article data-kind="{{ $kind }}" data-url="{{ $p.RelPermalink }}" class="mobile-card{{ if ge $i $pageSize }} hidden{{ end }}">
+      <div class="mobile-card-top">
+        <span class="badge badge-{{ $badge | lower }}">{{ $badge }}</span>
+        <span class="label mobile-card-meta">{{ $p.Date.Format "2006-01-02" }} - {{ lang.FormatNumber 0 $p.WordCount }}W</span>
       </div>
-      <h3 class="t-title-md">
-        <a href="{{ $p.RelPermalink }}" class="usg-row-link">{{ $p.Title }}</a>
-      </h3>
+      <h3 class="title-md"><a href="{{ $p.RelPermalink }}" class="row-link">{{ $p.Title }}</a></h3>
     </article>
     {{- else -}}
-    <div class="usg-empty-row">No entries recorded.</div>
+    <div class="empty-row">No entries recorded.</div>
     {{- end -}}
   </div>
 
-  <!-- Pagination Bar -->
-  <nav id="pagination-bar" aria-label="Pagination" class="usg-pagination">
-    <span id="page-status-desktop" class="usg-page-status usg-page-status-desktop">{{ printf "%02d" $initialStart }}–{{ printf "%02d" $initialEnd }} OF {{ printf "%02d" $total }} - PAGE 01 / {{ printf "%02d" $totalPages }}</span>
-    <span id="page-status-mobile" class="usg-page-status usg-page-status-mobile">PAGE 01 / {{ printf "%02d" $totalPages }}</span>
-    <div class="usg-page-controls">
-      <button type="button" id="page-prev-btn" class="usg-btn" disabled>← PREV</button>
-      <div id="page-nums" class="usg-page-nums">
+  <nav id="pagination-bar" aria-label="Pagination" class="pagination">
+    <span id="page-status-desktop" class="label page-status page-status-desktop">{{ printf "%02d" $initialStart }}–{{ printf "%02d" $initialEnd }} OF {{ printf "%02d" $total }} - PAGE 01 / {{ printf "%02d" $totalPages }}</span>
+    <span id="page-status-mobile" class="label page-status page-status-mobile">PAGE 01 / {{ printf "%02d" $totalPages }}</span>
+    <div class="page-controls">
+      <button type="button" id="page-prev-btn" class="btn" disabled>← PREV</button>
+      <div id="page-nums" class="page-nums">
         {{- range seq $totalPages }}
-        <button type="button" data-page="{{ . }}" class="usg-btn tabular-nums{{ if eq . 1 }} is-active{{ end }}"{{ if eq . 1 }} aria-current="page"{{ end }}>{{ printf "%02d" . }}</button>
+        <button type="button" data-page="{{ . }}" class="btn tabular-nums{{ if eq . 1 }} is-active{{ end }}"{{ if eq . 1 }} aria-current="page"{{ end }}>{{ printf "%02d" . }}</button>
         {{- end }}
       </div>
-      <button type="button" id="page-next-btn" class="usg-btn"{{ if le $totalPages 1 }} disabled{{ end }}>NEXT →</button>
+      <button type="button" id="page-next-btn" class="btn"{{ if le $totalPages 1 }} disabled{{ end }}>NEXT →</button>
     </div>
   </nav>
 </section>

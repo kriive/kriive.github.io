@@ -1,21 +1,21 @@
-<div class="usg-ruler" aria-hidden="true"></div>
-<div class="usg-topbar">
-  <div class="usg-brand-cell">
-    <a href="{{ site.Home.RelPermalink }}" class="usg-brand">
-      <svg class="usg-brand-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="square" stroke-linejoin="miter" aria-hidden="true">
+<div class="ruler" aria-hidden="true"></div>
+<div class="topbar">
+  <div class="brand-cell">
+    <a href="{{ site.Home.RelPermalink }}" class="brand">
+      <svg class="brand-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="square" stroke-linejoin="miter" aria-hidden="true">
         <path d="M4 5L6 4L8 5L10 4L12 5L14 4L16 5L18 4L20 5L19 7L20 9L19 11L20 13L19 15L20 17L19 19L18 20L16 19L14 20L12 19L10 20L8 19L6 20L4 19L5 17L4 15L5 13L4 11L5 9L4 7Z"/>
         <rect x="8.5" y="8.5" width="7" height="7"/>
         <rect x="11" y="11" width="2" height="2" fill="currentColor" stroke="none"/>
       </svg>
-      <span class="usg-brand-text">{{ site.Title }}</span>
+      <span class="brand-text">{{ site.Title }}</span>
     </a>
   </div>
-  <nav aria-label="Primary navigation" class="usg-nav">
+  <nav aria-label="Primary navigation" class="nav">
     {{- range site.Menus.main }}
-    <a href="{{ .URL | relURL }}" class="usg-btn{{ if $.IsMenuCurrent "main" . }} is-active{{ end }}">{{ .Name }}</a>
+    <a href="{{ .URL | relURL }}" class="btn{{ if $.IsMenuCurrent "main" . }} is-active{{ end }}">{{ .Name }}</a>
     {{- end }}
-    <button type="button" id="theme-toggle-btn" class="usg-btn" title="Toggle color theme" aria-pressed="false">
-      <svg class="usg-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+    <button type="button" id="theme-toggle-btn" class="btn" title="Toggle color theme" aria-pressed="false">
+      <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
         <circle cx="12" cy="12" r="9"/>
         <path d="M12 3a9 9 0 0 1 0 18V3z" fill="currentColor" stroke="none"/>
       </svg>

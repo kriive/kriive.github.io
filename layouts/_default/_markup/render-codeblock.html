@@ -2,31 +2,26 @@
 {{- $lines := split $raw "\n" -}}
 {{- $lang := .Type | strings.TrimSpace | lower -}}
 {{- $title := .Attributes.title | default (cond (ne $lang "") (upper $lang) "CODE") -}}
-{{- $padWidth := cond (ge (len $lines) 100) 3 2 -}}
-{{- $fmt := printf "%%0%dd" $padWidth -}}
+{{- $fmt := printf "%%0%dd" (cond (ge (len $lines) 100) 3 2) -}}
 {{- $nums := slice -}}
-{{- range $i, $_ := $lines -}}
-  {{- $nums = $nums | append (printf $fmt (add $i 1)) -}}
-{{- end -}}
-<div class="usg-codeblock">
-  <div class="usg-codeblock-bar">
-    <span class="t-mono-sm uppercase">{{ $title }}</span>
-    <button type="button" class="usg-btn usg-copy-btn" aria-label="Copy code">
-      <svg class="usg-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="square" stroke-linejoin="miter" aria-hidden="true">
-        <rect x="9" y="9" width="11" height="11"/>
-        <path d="M5 15H4V4h11v1"/>
+{{- range $i, $_ := $lines }}{{ $nums = $nums | append (printf $fmt (add $i 1)) }}{{ end -}}
+<div class="codeblock">
+  <div class="codeblock-bar">
+    <span class="label">{{ $title }}</span>
+    <button type="button" class="btn copy-btn" aria-label="Copy code">
+      <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="square" stroke-linejoin="miter" aria-hidden="true">
+        <rect x="9" y="9" width="11" height="11"/><path d="M5 15H4V4h11v1"/>
       </svg>
-      <span class="usg-copy-label">COPY</span>
+      <span class="copy-label">COPY</span>
     </button>
   </div>
-  <div class="usg-codeblock-body">
-    <pre aria-hidden="true" class="usg-codeblock-gutter">{{ delimit $nums "\n" }}</pre>
+  <div class="codeblock-body">
+    <pre aria-hidden="true" class="codeblock-gutter">{{ delimit $nums "\n" }}</pre>
     {{- if and (ne $lang "") (ne $lang "plaintext") (ne $lang "text") -}}
-      {{- $hl := transform.Highlight $raw $lang (dict "noClasses" false "lineNos" false) -}}
-      {{- $hl = $hl | replaceRE "(?s)^.*<pre[^>]*>" "" | replaceRE "(?s)</pre>.*$" "" -}}
-    <pre class="usg-codeblock-pre chroma" tabindex="0">{{ $hl | safeHTML }}</pre>
+      {{- $hl := transform.Highlight $raw $lang (dict "noClasses" false "lineNos" false) | replaceRE "(?s)^.*<pre[^>]*>" "" | replaceRE "(?s)</pre>.*$" "" -}}
+    <pre class="codeblock-pre chroma" tabindex="0">{{ $hl | safeHTML }}</pre>
     {{- else -}}
-    <pre class="usg-codeblock-pre" tabindex="0"><code>{{ $raw }}</code></pre>
+    <pre class="codeblock-pre" tabindex="0"><code>{{ $raw }}</code></pre>
     {{- end -}}
   </div>
 </div>

@@ -1,275 +1,178 @@
-(function () {
-  'use strict';
+(() => {
+  const THEME_KEY = 'tortelli-theme';
+  const pad2 = (n) => (n < 10 ? `0${n}` : `${n}`);
 
-  var STORAGE_KEY = 'tortelli-theme';
+  // Theme toggle
+  const themeBtn = document.getElementById('theme-toggle-btn');
+  const themeLabel = document.getElementById('theme-toggle-label');
+  const syncTheme = () => {
+    const dark = document.documentElement.classList.contains('dark');
+    if (themeLabel) themeLabel.textContent = dark ? 'THEME: DARK' : 'THEME: LIGHT';
+    if (themeBtn) themeBtn.setAttribute('aria-pressed', String(dark));
+  };
+  syncTheme();
+  themeBtn?.addEventListener('click', () => {
+    const dark = document.documentElement.classList.toggle('dark');
+    try { localStorage.setItem(THEME_KEY, dark ? 'dark' : 'light'); } catch {}
+    syncTheme();
+  });
 
-  function syncThemeUI() {
-    var isDark = document.documentElement.classList.contains('dark');
-    var btn = document.getElementById('theme-toggle-btn');
-    var label = document.getElementById('theme-toggle-label');
-    if (label) {
-      label.textContent = isDark ? 'THEME: DARK' : 'THEME: LIGHT';
-    }
-    if (btn) {
-      btn.setAttribute('aria-pressed', isDark ? 'true' : 'false');
-    }
-  }
+  // Writing index: filter, sort & pagination
+  const root = document.getElementById('writing-index');
+  if (root) {
+    const pageSize = parseInt(root.dataset.pageSize, 10) || 10;
+    const tbody = document.getElementById('post-rows');
+    const mobileList = document.getElementById('mobile-post-list');
+    const statusDesktop = document.getElementById('page-status-desktop');
+    const statusMobile = document.getElementById('page-status-mobile');
+    const pageNums = document.getElementById('page-nums');
+    const prevBtn = document.getElementById('page-prev-btn');
+    const nextBtn = document.getElementById('page-next-btn');
+    const filterBtns = [...root.querySelectorAll('.filter-btn')];
+    const sortHeaders = [...root.querySelectorAll('th[data-sort-col]')];
 
-  function initThemeToggle() {
-    syncThemeUI();
-    var btn = document.getElementById('theme-toggle-btn');
-    if (!btn) return;
-    btn.addEventListener('click', function () {
-      var isDark = document.documentElement.classList.toggle('dark');
-      try {
-        localStorage.setItem(STORAGE_KEY, isDark ? 'dark' : 'light');
-      } catch (e) {}
-      syncThemeUI();
-    });
-  }
+    let page = 1;
+    let filter = 'all';
+    let sortCol = 'date';
+    let sortDir = 'desc';
 
-  function pad2(n) {
-    return n < 10 ? '0' + n : '' + n;
-  }
+    const rows = () => (tbody ? [...tbody.querySelectorAll('tr[data-kind]')] : []);
+    const cards = () => (mobileList ? [...mobileList.querySelectorAll('article[data-kind]')] : []);
 
-  function initWritingIndex() {
-    var root = document.getElementById('writing-index');
-    if (!root) return;
+    const render = () => {
+      const rAll = rows();
+      const cAll = cards();
+      const matchedR = rAll.filter((r) => filter === 'all' || r.dataset.kind === filter);
+      const matchedC = cAll.filter((c) => filter === 'all' || c.dataset.kind === filter);
+      const total = matchedR.length || matchedC.length;
+      const totalPages = Math.max(1, Math.ceil(total / pageSize));
+      if (page > totalPages) page = totalPages;
 
-    var pageSize = parseInt(root.getAttribute('data-page-size'), 10) || 10;
-    var currentPage = 1;
-    var currentFilter = 'all';
+      const start = (page - 1) * pageSize;
+      const end = Math.min(start + pageSize, total);
 
-    var filterBtns = Array.prototype.slice.call(root.querySelectorAll('.filter-btn'));
-    var tbody = document.getElementById('post-rows');
-    var mobileList = document.getElementById('mobile-post-list');
-    var statusDesktop = document.getElementById('page-status-desktop');
-    var statusMobile = document.getElementById('page-status-mobile');
-    var pageNumsWrap = document.getElementById('page-nums');
-    var prevBtn = document.getElementById('page-prev-btn');
-    var nextBtn = document.getElementById('page-next-btn');
-
-    function getRows() {
-      return tbody ? Array.prototype.slice.call(tbody.querySelectorAll('tr[data-kind]')) : [];
-    }
-
-    function getCards() {
-      return mobileList ? Array.prototype.slice.call(mobileList.querySelectorAll('article[data-kind]')) : [];
-    }
-
-    function renderIndex() {
-      var rows = getRows();
-      var cards = getCards();
-
-      var matchedRows = rows.filter(function (row) {
-        return currentFilter === 'all' || row.getAttribute('data-kind') === currentFilter;
-      });
-      var matchedCards = cards.filter(function (card) {
-        return currentFilter === 'all' || card.getAttribute('data-kind') === currentFilter;
-      });
-
-      var total = matchedRows.length > 0 ? matchedRows.length : matchedCards.length;
-      var totalPages = Math.max(1, Math.ceil(total / pageSize));
-      if (currentPage > totalPages) currentPage = totalPages;
-
-      var start = (currentPage - 1) * pageSize;
-      var end = Math.min(start + pageSize, total);
-
-      rows.forEach(function (r) { r.classList.add('hidden'); });
-      cards.forEach(function (c) { c.classList.add('hidden'); });
-
-      for (var i = start; i < end; i++) {
-        if (matchedRows[i]) matchedRows[i].classList.remove('hidden');
-        if (matchedCards[i]) matchedCards[i].classList.remove('hidden');
+      rAll.forEach((r) => r.classList.add('hidden'));
+      cAll.forEach((c) => c.classList.add('hidden'));
+      for (let i = start; i < end; i++) {
+        matchedR[i]?.classList.remove('hidden');
+        matchedC[i]?.classList.remove('hidden');
       }
 
       if (statusDesktop) {
-        var sStr = total === 0 ? '00' : pad2(start + 1);
-        statusDesktop.textContent = sStr + '–' + pad2(end) + ' OF ' + pad2(total) + ' - PAGE ' + pad2(currentPage) + ' / ' + pad2(totalPages);
+        statusDesktop.textContent = `${total ? pad2(start + 1) : '00'}–${pad2(end)} OF ${pad2(total)} - PAGE ${pad2(page)} / ${pad2(totalPages)}`;
       }
-      if (statusMobile) {
-        statusMobile.textContent = 'PAGE ' + pad2(currentPage) + ' / ' + pad2(totalPages);
-      }
+      if (statusMobile) statusMobile.textContent = `PAGE ${pad2(page)} / ${pad2(totalPages)}`;
 
-      if (pageNumsWrap) {
-        pageNumsWrap.innerHTML = '';
-        for (var p = 1; p <= totalPages; p++) {
-          (function (pageNum) {
-            var b = document.createElement('button');
+      if (pageNums) {
+        pageNums.replaceChildren(
+          ...Array.from({ length: totalPages }, (_, idx) => {
+            const p = idx + 1;
+            const b = document.createElement('button');
             b.type = 'button';
-            b.className = 'usg-btn tabular-nums' + (pageNum === currentPage ? ' is-active' : '');
-            b.setAttribute('data-page', '' + pageNum);
-            b.textContent = pad2(pageNum);
-            if (pageNum === currentPage) {
-              b.setAttribute('aria-current', 'page');
-            }
-            b.addEventListener('click', function () {
-              currentPage = pageNum;
-              renderIndex();
-            });
-            pageNumsWrap.appendChild(b);
-          })(p);
-        }
+            b.className = `btn tabular-nums${p === page ? ' is-active' : ''}`;
+            b.dataset.page = String(p);
+            b.textContent = pad2(p);
+            if (p === page) b.setAttribute('aria-current', 'page');
+            b.addEventListener('click', () => { page = p; render(); });
+            return b;
+          })
+        );
       }
 
-      if (prevBtn) prevBtn.disabled = currentPage <= 1;
-      if (nextBtn) nextBtn.disabled = currentPage >= totalPages;
-    }
+      if (prevBtn) prevBtn.disabled = page <= 1;
+      if (nextBtn) nextBtn.disabled = page >= totalPages;
+    };
 
-    filterBtns.forEach(function (btn) {
-      btn.addEventListener('click', function () {
-        currentFilter = btn.getAttribute('data-filter') || 'all';
-        currentPage = 1;
-        filterBtns.forEach(function (b) {
-          var active = b === btn;
-          b.classList.toggle('is-active', active);
-          b.setAttribute('aria-pressed', active ? 'true' : 'false');
+    filterBtns.forEach((btn) => {
+      btn.addEventListener('click', () => {
+        filter = btn.dataset.filter || 'all';
+        page = 1;
+        filterBtns.forEach((b) => {
+          b.classList.toggle('is-active', b === btn);
+          b.setAttribute('aria-pressed', String(b === btn));
         });
-        renderIndex();
+        render();
       });
     });
 
-    if (prevBtn) {
-      prevBtn.addEventListener('click', function () {
-        if (currentPage > 1) {
-          currentPage--;
-          renderIndex();
-        }
-      });
-    }
+    prevBtn?.addEventListener('click', () => { if (page > 1) { page--; render(); } });
+    nextBtn?.addEventListener('click', () => { page++; render(); });
 
-    if (nextBtn) {
-      nextBtn.addEventListener('click', function () {
-        currentPage++;
-        renderIndex();
-      });
-    }
+    tbody?.addEventListener('click', (e) => {
+      if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.target.closest('a, button')) return;
+      const url = e.target.closest('tr[data-url]')?.dataset.url;
+      if (url) window.location.href = url;
+    });
 
-    if (tbody) {
-      tbody.addEventListener('click', function (e) {
-        if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
-        if (e.target && e.target.closest('a, button')) return;
-        var row = e.target && e.target.closest('tr[data-url]');
-        if (row) {
-          var url = row.getAttribute('data-url');
-          if (url) window.location.href = url;
-        }
-      });
-    }
-
-    var sortHeaders = Array.prototype.slice.call(root.querySelectorAll('th[data-sort-col]'));
-    var currentSortCol = 'date';
-    var currentSortDir = 'desc';
-
-    function sortByHeader(th) {
+    const sortBy = (th) => {
       if (!tbody) return;
-      var col = th.getAttribute('data-sort-col');
-      var idx = parseInt(th.getAttribute('data-col-idx'), 10);
-      if (currentSortCol === col) {
-        currentSortDir = currentSortDir === 'desc' ? 'asc' : 'desc';
-      } else {
-        currentSortCol = col;
-        currentSortDir = (col === 'date' || col === 'words') ? 'desc' : 'asc';
-      }
+      const col = th.dataset.sortCol;
+      const idx = parseInt(th.dataset.colIdx, 10);
+      sortDir = sortCol === col ? (sortDir === 'desc' ? 'asc' : 'desc') : (col === 'date' || col === 'words' ? 'desc' : 'asc');
+      sortCol = col;
 
-      sortHeaders.forEach(function (h) {
-        var ind = h.querySelector('.sort-ind');
+      sortHeaders.forEach((h) => {
+        const ind = h.querySelector('.sort-ind');
         if (ind) ind.textContent = '';
         h.setAttribute('aria-sort', 'none');
       });
+      const activeInd = th.querySelector('.sort-ind');
+      if (activeInd) activeInd.textContent = sortDir === 'desc' ? ' ▼' : ' ▲';
+      th.setAttribute('aria-sort', sortDir === 'desc' ? 'descending' : 'ascending');
 
-      var activeInd = th.querySelector('.sort-ind');
-      if (activeInd) activeInd.textContent = currentSortDir === 'desc' ? ' ▼' : ' ▲';
-      th.setAttribute('aria-sort', currentSortDir === 'desc' ? 'descending' : 'ascending');
-
-      var trs = getRows();
-      trs.sort(function (a, b) {
-        var va = a.children[idx].textContent.trim();
-        var vb = b.children[idx].textContent.trim();
+      const sorted = rows().sort((a, b) => {
+        const va = a.children[idx].textContent.trim();
+        const vb = b.children[idx].textContent.trim();
         if (col === 'words') {
-          var na = parseInt(va.replace(/,/g, ''), 10) || 0;
-          var nb = parseInt(vb.replace(/,/g, ''), 10) || 0;
-          return currentSortDir === 'asc' ? na - nb : nb - na;
+          const na = parseInt(va.replace(/,/g, ''), 10) || 0;
+          const nb = parseInt(vb.replace(/,/g, ''), 10) || 0;
+          return sortDir === 'asc' ? na - nb : nb - na;
         }
-        return currentSortDir === 'asc' ? va.localeCompare(vb) : vb.localeCompare(va);
+        return sortDir === 'asc' ? va.localeCompare(vb) : vb.localeCompare(va);
       });
 
-      trs.forEach(function (tr) { tbody.appendChild(tr); });
-
+      sorted.forEach((tr) => tbody.appendChild(tr));
       if (mobileList) {
-        var cardMap = {};
-        getCards().forEach(function (c) {
-          cardMap[c.getAttribute('data-url')] = c;
-        });
-        trs.forEach(function (tr) {
-          var card = cardMap[tr.getAttribute('data-url')];
-          if (card) mobileList.appendChild(card);
-        });
+        const cardMap = Object.fromEntries(cards().map((c) => [c.dataset.url, c]));
+        sorted.forEach((tr) => { const c = cardMap[tr.dataset.url]; if (c) mobileList.appendChild(c); });
       }
+      page = 1;
+      render();
+    };
 
-      currentPage = 1;
-      renderIndex();
+    sortHeaders.forEach((th) => {
+      th.addEventListener('click', () => sortBy(th));
+      th.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); sortBy(th); }
+      });
+    });
+
+    render();
+  }
+
+  // Code block copy buttons
+  document.addEventListener('click', (e) => {
+    const btn = e.target.closest('.copy-btn');
+    const text = btn?.closest('.codeblock')?.querySelector('.codeblock-pre code')?.textContent;
+    if (text == null) return;
+
+    const fallback = () => {
+      const ta = Object.assign(document.createElement('textarea'), { value: text, readOnly: true });
+      ta.style.cssText = 'position:fixed;opacity:0';
+      document.body.appendChild(ta);
+      ta.select();
+      try { document.execCommand('copy'); } catch {}
+      ta.remove();
+    };
+
+    if (navigator.clipboard?.writeText) navigator.clipboard.writeText(text).catch(fallback);
+    else fallback();
+
+    const label = btn.querySelector('.copy-label');
+    if (label) {
+      label.textContent = 'COPIED';
+      clearTimeout(btn._t);
+      btn._t = setTimeout(() => { label.textContent = 'COPY'; }, 1600);
     }
-
-    sortHeaders.forEach(function (th) {
-      th.addEventListener('click', function () {
-        sortByHeader(th);
-      });
-      th.addEventListener('keydown', function (e) {
-        if (e.key === 'Enter' || e.key === ' ') {
-          e.preventDefault();
-          sortByHeader(th);
-        }
-      });
-    });
-
-    renderIndex();
-  }
-
-  function fallbackCopy(text) {
-    var ta = document.createElement('textarea');
-    ta.value = text;
-    ta.setAttribute('readonly', '');
-    ta.style.position = 'fixed';
-    ta.style.opacity = '0';
-    document.body.appendChild(ta);
-    ta.select();
-    try {
-      document.execCommand('copy');
-    } catch (e) {}
-    document.body.removeChild(ta);
-  }
-
-  function initCopyButtons() {
-    document.addEventListener('click', function (e) {
-      var btn = e.target && e.target.closest('.usg-copy-btn');
-      if (!btn) return;
-      var block = btn.closest('.usg-codeblock');
-      if (!block) return;
-      var codeEl = block.querySelector('.usg-codeblock-pre code');
-      if (!codeEl) return;
-
-      var text = codeEl.textContent || '';
-      if (navigator.clipboard && navigator.clipboard.writeText) {
-        navigator.clipboard.writeText(text).catch(function () {
-          fallbackCopy(text);
-        });
-      } else {
-        fallbackCopy(text);
-      }
-
-      var label = btn.querySelector('.usg-copy-label');
-      if (label) {
-        label.textContent = 'COPIED';
-        if (btn._copyTimer) clearTimeout(btn._copyTimer);
-        btn._copyTimer = setTimeout(function () {
-          label.textContent = 'COPY';
-        }, 1600);
-      }
-    });
-  }
-
-  initThemeToggle();
-  initWritingIndex();
-  initCopyButtons();
+  });
 })();

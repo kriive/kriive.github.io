@@ -5,29 +5,26 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>{{ if .IsHome }}{{ site.Title }}{{ else }}{{ site.Title }} // {{ .Title }}{{ end }}</title>
   {{- $desc := .Params.description | default .Summary | default site.Params.bio | plainify | strings.TrimSpace -}}
-  {{- if $desc }}
-  <meta name="description" content="{{ $desc }}">
+  {{- with $desc }}
+  <meta name="description" content="{{ . }}">
   {{- end }}
   <link rel="canonical" href="{{ .Permalink }}">
   <meta property="og:title" content="{{ if .IsHome }}{{ site.Title }}{{ else }}{{ .Title }} — {{ site.Title }}{{ end }}">
   <meta property="og:type" content="{{ if .IsPage }}article{{ else }}website{{ end }}">
   <meta property="og:url" content="{{ .Permalink }}">
-  {{- if $desc }}
-  <meta property="og:description" content="{{ $desc }}">
+  {{- with $desc }}
+  <meta property="og:description" content="{{ . }}">
   {{- end }}
-  {{ with .OutputFormats.Get "RSS" -}}
+  {{- with .OutputFormats.Get "RSS" }}
   <link rel="alternate" type="{{ .MediaType.Type }}" href="{{ .Permalink }}" title="{{ site.Title }}">
   {{- end }}
   <link rel="icon" type="image/svg+xml" href="{{ "favicon.svg" | relURL }}">
   <link rel="preload" href="{{ "fonts/spline-sans-mono-latin.woff2" | relURL }}" as="font" type="font/woff2" crossorigin>
   <script>
-    (function () {
-      try {
-        var saved = localStorage.getItem('tortelli-theme');
-        var dark = saved ? saved === 'dark' : window.matchMedia('(prefers-color-scheme: dark)').matches;
-        if (dark) document.documentElement.classList.add('dark');
-      } catch (e) {}
-    })();
+    try {
+      var s = localStorage.getItem('tortelli-theme');
+      if (s ? s === 'dark' : matchMedia('(prefers-color-scheme: dark)').matches) document.documentElement.classList.add('dark');
+    } catch (e) {}
   </script>
   {{- $baseCSS := resources.Get "css/base.css" | minify -}}
   {{- $indexCSS := resources.Get "css/index.css" | minify -}}
@@ -35,9 +32,9 @@
   <style>{{ $baseCSS.Content | safeCSS }}{{ if or .IsHome .IsSection (eq .Kind "taxonomy") (eq .Kind "term") }}{{ $indexCSS.Content | safeCSS }}{{ end }}{{ if .IsPage }}{{ $articleCSS.Content | safeCSS }}{{ end }}</style>
 </head>
 <body>
-  <div class="usg-shell">
+  <div class="shell">
     {{- block "header" . }}{{- end }}
-    <main class="usg-main">
+    <main class="main">
       {{- block "main" . }}{{- end }}
     </main>
     {{- partial "footer.html" . -}}

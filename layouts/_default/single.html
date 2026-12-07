@@ -1,71 +1,62 @@
 {{- define "header" -}}
 {{- $isPost := eq .Section "post" -}}
 {{- $kind := .Params.kind | default "essay" | lower -}}
-{{- $badgeLabel := cond (eq $kind "writeup") "WRITEUP" "ESSAY" -}}
-<header class="usg-frame">
+{{- $badge := cond (eq $kind "writeup") "WRITEUP" "ESSAY" -}}
+<header class="frame">
   {{- partial "topbar.html" . -}}
-  <div class="usg-backbar">
-    <a href="{{ site.Home.RelPermalink }}" class="usg-backlink">
-      <svg class="usg-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="square" stroke-linejoin="miter" aria-hidden="true">
-        <path d="M19 12H5M11 6l-6 6 6 6"/>
-      </svg>
-      <span>Back to Index</span>
-    </a>
-  </div>
-  <div class="usg-article-hero">
-    <h1 class="t-display-lg">{{ .Title }}</h1>
+  {{- partial "backbar.html" . -}}
+  <div class="article-hero">
+    <h1 class="display-lg">{{ .Title }}</h1>
     {{- with .Params.description }}
-    <p class="t-body-lead">{{ . }}</p>
+    <p class="body-lead">{{ . }}</p>
     {{- end }}
   </div>
-  <div class="usg-meta-strip{{ if not $isPost }} usg-meta-strip-3{{ end }}">
-    <div class="usg-meta-cell">
-      <span class="usg-meta-key">Author</span>
-      <span class="usg-meta-val">{{ .Params.author | default site.Params.name }}</span>
+  <div class="meta-strip{{ if not $isPost }} meta-strip-3{{ end }}">
+    <div class="meta-cell">
+      <span class="label meta-key">Author</span>
+      <span class="meta-val">{{ .Params.author | default site.Params.name }}</span>
     </div>
-    <div class="usg-meta-cell">
-      <span class="usg-meta-key">Date</span>
-      <span class="usg-meta-val tabular-nums">{{ .Date.Format "2006-01-02" }}</span>
+    <div class="meta-cell">
+      <span class="label meta-key">Date</span>
+      <span class="meta-val tabular-nums">{{ .Date.Format "2006-01-02" }}</span>
     </div>
     {{- if $isPost }}
-    <div class="usg-meta-cell">
-      <span class="usg-meta-key">Category</span>
-      <span class="usg-meta-val usg-meta-kind {{ if eq $kind "writeup" }}is-writeup{{ else }}is-essay{{ end }}">
-        <span class="usg-kind-mark" aria-hidden="true"></span>
-        <span>{{ $badgeLabel }}</span>
+    <div class="meta-cell">
+      <span class="label meta-key">Category</span>
+      <span class="meta-val meta-kind is-{{ $badge | lower }}">
+        <span class="kind-mark" aria-hidden="true"></span>
+        <span>{{ $badge }}</span>
       </span>
     </div>
     {{- end }}
-    <div class="usg-meta-cell">
-      <span class="usg-meta-key">Words</span>
-      <span class="usg-meta-val tabular-nums">{{ lang.FormatNumber 0 .WordCount }}</span>
+    <div class="meta-cell">
+      <span class="label meta-key">Words</span>
+      <span class="meta-val tabular-nums">{{ lang.FormatNumber 0 .WordCount }}</span>
     </div>
   </div>
 </header>
 {{- end -}}
 
 {{- define "main" -}}
-<div class="usg-article-frame">
-  <article class="usg-prose">
-    {{- .Content -}}
-  </article>
+<div class="article-frame">
+  <article class="prose">{{ .Content }}</article>
   {{- if and (eq .Section "post") (or .PrevInSection .NextInSection) }}
-  <nav aria-label="Adjacent entries" class="usg-adjacent">
+  <nav aria-label="Adjacent entries" class="adjacent">
     {{- with .PrevInSection }}
-    <a href="{{ .RelPermalink }}" class="usg-adjacent-link">
-      <span class="usg-adjacent-dir">← Previous</span>
-      <span class="t-title-md">{{ .Title }}</span>
+    <a href="{{ .RelPermalink }}" class="adjacent-link">
+      <span class="label adjacent-dir">← Previous</span>
+      <span class="title-md">{{ .Title }}</span>
     </a>
     {{- else }}
-    <div class="usg-adjacent-link usg-adjacent-empty" aria-hidden="true"></div>
+    <div class="adjacent-link adjacent-empty" aria-hidden="true"></div>
     {{- end }}
     {{- with .NextInSection }}
-    <a href="{{ .RelPermalink }}" class="usg-adjacent-link usg-adjacent-next">
-      <span class="usg-adjacent-dir">Next →</span>
-      <span class="t-title-md">{{ .Title }}</span>
+    <a href="{{ .RelPermalink }}" class="adjacent-link adjacent-next">
+      <span class="label adjacent-dir">Next →</span>
+      <span class="title-md">{{ .Title }}</span>
     </a>
     {{- else }}
-    <div class="usg-adjacent-link usg-adjacent-next usg-adjacent-empty" aria-hidden="true"></div>
+    <div class="adjacent-link adjacent-next adjacent-empty" aria-hidden="true"></div>
     {{- end }}
   </nav>
   {{- end }}

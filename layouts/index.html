@@ -1,23 +1,23 @@
 {{- define "header" -}}
-<header class="usg-frame">
+<header class="frame">
   {{- partial "topbar.html" . -}}
-  <div class="usg-hero-grid">
-    <div class="usg-hero-main">
-      <h1 class="t-display-lg">{{ site.Params.name | default site.Title }}</h1>
+  <div class="hero-grid">
+    <div class="hero-main">
+      <h1 class="display-lg">{{ site.Params.name | default site.Title }}</h1>
       {{- with site.Params.bio }}
-      <p class="t-body-lead">{{ . }}</p>
+      <p class="body-lead">{{ . }}</p>
       {{- end }}
     </div>
     {{- with site.Params.contacts }}
-    <aside class="usg-contacts" aria-label="Contacts">
-      <div class="usg-contacts-head">
-        <span class="t-mono-sm uppercase">Contacts</span>
+    <aside class="contacts" aria-label="Contacts">
+      <div class="contacts-head">
+        <span class="label">Contacts</span>
       </div>
-      <div class="usg-contacts-list">
+      <div class="contacts-list">
         {{- range . }}
-        <a href="{{ .url }}" target="_blank" rel="noopener noreferrer{{ with .rel }} {{ . }}{{ end }}" class="usg-contact-row">
-          <span class="usg-contact-key">{{ .label }}</span>
-          <span class="usg-contact-val">{{ .handle }}</span>
+        <a href="{{ .url }}" target="_blank" rel="noopener noreferrer{{ with .rel }} {{ . }}{{ end }}" class="contact-row">
+          <span class="label contact-key">{{ .label }}</span>
+          <span class="contact-val">{{ .handle }}</span>
         </a>
         {{- end }}
       </div>
@@ -29,6 +29,5 @@
 
 {{- define "main" -}}
   {{- $posts := (where site.RegularPages "Section" "post").ByDate.Reverse -}}
-  {{- $pageSize := site.Params.pageSize | default 10 -}}
-  {{- partial "writing-index.html" (dict "pages" $posts "pageSize" $pageSize "heading" "WRITING") -}}
+  {{- partial "writing-index.html" (dict "pages" $posts "pageSize" (site.Params.pageSize | default 10) "heading" "WRITING") -}}
 {{- end -}}
