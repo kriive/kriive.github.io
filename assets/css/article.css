@@ -104,7 +104,8 @@
 .codeblock { border: 1px solid var(--primary); background-color: var(--surface); }
 .codeblock-bar { padding: var(--s1) var(--s2); border-bottom: 1px solid var(--primary); background-color: var(--surface-bar); display: flex; align-items: center; justify-content: space-between; gap: var(--s2); }
 @media (min-width: 1024px) { .codeblock-bar { padding: var(--s1) var(--s3); } }
-.codeblock-body { display: flex; max-height: 36rem; overflow: auto; }
+.codeblock-body { max-height: 36rem; overflow: auto; }
+.codeblock-inner { display: flex; min-width: 100%; width: max-content; }
 
 .codeblock-gutter,
 .codeblock-pre {
@@ -116,6 +117,9 @@
   letter-spacing: 0.3px;
 }
 .codeblock-gutter {
+  position: sticky;
+  left: 0;
+  z-index: 1;
   padding: 12px var(--s2);
   background-color: var(--surface-bar);
   border-right: 1px solid var(--primary);
@@ -125,7 +129,7 @@
   font-variant-numeric: tabular-nums;
   flex-shrink: 0;
 }
-.codeblock-pre { flex: 1 1 0%; min-width: 0; padding: 12px var(--s3); color: var(--ink); }
+.codeblock-pre { flex: 1; padding: 12px var(--s3); color: var(--ink); }
 .codeblock-pre code { display: block; padding: 0; background: none; border: 0; font-size: inherit; line-height: inherit; overflow-wrap: normal; white-space: pre; }
 
 /* Chroma Syntax Highlighting */

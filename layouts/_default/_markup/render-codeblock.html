@@ -15,13 +15,15 @@
       <span class="copy-label">COPY</span>
     </button>
   </div>
-  <div class="codeblock-body">
-    <pre aria-hidden="true" class="codeblock-gutter">{{ delimit $nums "\n" }}</pre>
-    {{- if and (ne $lang "") (ne $lang "plaintext") (ne $lang "text") -}}
-      {{- $hl := transform.Highlight $raw $lang (dict "noClasses" false "lineNos" false) | replaceRE "(?s)^.*<pre[^>]*>" "" | replaceRE "(?s)</pre>.*$" "" -}}
-    <pre class="codeblock-pre chroma" tabindex="0">{{ $hl | safeHTML }}</pre>
-    {{- else -}}
-    <pre class="codeblock-pre" tabindex="0"><code>{{ $raw }}</code></pre>
-    {{- end -}}
+  <div class="codeblock-body" tabindex="0">
+    <div class="codeblock-inner">
+      <pre aria-hidden="true" class="codeblock-gutter">{{ delimit $nums "\n" }}</pre>
+      {{- if and (ne $lang "") (ne $lang "plaintext") (ne $lang "text") -}}
+        {{- $hl := transform.Highlight $raw $lang (dict "noClasses" false "lineNos" false) | replaceRE "(?s)^.*<pre[^>]*>" "" | replaceRE "(?s)</pre>.*$" "" -}}
+      <pre class="codeblock-pre chroma">{{ $hl | safeHTML }}</pre>
+      {{- else -}}
+      <pre class="codeblock-pre"><code>{{ $raw }}</code></pre>
+      {{- end -}}
+    </div>
   </div>
 </div>
