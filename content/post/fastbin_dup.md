@@ -108,7 +108,6 @@ Please also note how malloc pointers point eight bytes before the size field.
   <text x="48" y="22" text-anchor="middle" font-size="10" font-weight="600" letter-spacing="0.5" fill="var(--muted)">MAIN_ARENA</text>
   <rect x="16" y="34" width="64" height="34" fill="var(--surface-alt)" stroke="var(--primary)" stroke-width="1" shape-rendering="crispEdges"/>
   <text x="48" y="51" text-anchor="middle" dominant-baseline="central" font-size="12" font-weight="600" fill="var(--ink)">0x20</text>
-  <text x="128" y="68" font-size="10" font-weight="700" letter-spacing="0.6" fill="var(--accent)">HEAD</text>
   <g>
     <rect x="128" y="78" width="104" height="32" fill="var(--surface-alt)" stroke="none"/>
     <path d="M 128 110 V 78 H 232" fill="none" stroke="var(--rule)" stroke-width="1" stroke-dasharray="4 3"/>
