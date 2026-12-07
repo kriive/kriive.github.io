@@ -143,8 +143,6 @@ th[data-sort-col]:focus-visible {
   font-weight: 400;
   line-height: 22px;
   letter-spacing: 0;
-  max-width: 65ch;
-  text-wrap: pretty;
 }
 
 .t-mono-md {
