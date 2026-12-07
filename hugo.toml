@@ -26,8 +26,7 @@ enableRobotsTXT = true
 
 [params]
   name = "Manuel Romei"
-  bio = "Software engineer and CTF player. Kernel internals, binary exploitation, and systems notes."
-  origin = "tortel.li"
+  bio = "Software engineer and CTF player."
   pageSize = 10
 
   [[params.contacts]]
@@ -36,20 +35,15 @@ enableRobotsTXT = true
     url = "https://github.com/kriive"
 
   [[params.contacts]]
-    label = "Twitter"
-    handle = "@kriive"
-    url = "https://twitter.com/kriive"
+    label = "Signal"
+    handle = "@kriive.41"
+    url = "https://signal.me/#eu/kseVNyriF7fEWjoAhA5ZUrOVaeGNuBeO_sfgkS9JpKpIE_FrnDZJA5oF9G28jFHf"
 
   [[params.contacts]]
     label = "Mastodon"
     handle = "@kriive@fosstodon.org"
     url = "https://fosstodon.org/@kriive"
     rel = "me"
-
-  [[params.contacts]]
-    label = "Telegram"
-    handle = "@kriive"
-    url = "https://t.me/kriive"
 
 [menu]
   [[menu.main]]

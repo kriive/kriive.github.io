@@ -43,10 +43,7 @@
           <th scope="col" tabindex="0" aria-sort="none" data-sort-col="title" data-col-idx="2">
             TITLE<span class="sort-ind"></span>
           </th>
-          <th scope="col" tabindex="0" aria-sort="none" data-sort-col="origin" data-col-idx="3" class="usg-col-origin">
-            ORIGIN<span class="sort-ind"></span>
-          </th>
-          <th scope="col" tabindex="0" aria-sort="none" data-sort-col="words" data-col-idx="4" class="usg-col-words">
+          <th scope="col" tabindex="0" aria-sort="none" data-sort-col="words" data-col-idx="3" class="usg-col-words">
             WORDS<span class="sort-ind"></span>
           </th>
         </tr>
@@ -55,7 +52,6 @@
         {{- range $i, $p := $pages -}}
         {{- $kind := $p.Params.kind | default "essay" | lower -}}
         {{- $badgeLabel := cond (eq $kind "writeup") "WRITEUP" "ESSAY" -}}
-        {{- $origin := $p.Params.origin | default site.Params.origin | default "tortel.li" -}}
         <tr data-kind="{{ $kind }}" data-url="{{ $p.RelPermalink }}"{{ if ge $i $pageSize }} class="hidden"{{ end }}>
           <td class="t-mono-md tabular-nums">{{ $p.Date.Format "2006-01-02" }}</td>
           <td>
@@ -64,12 +60,11 @@
           <td>
             <a href="{{ $p.RelPermalink }}" class="usg-row-link">{{ $p.Title }}</a>
           </td>
-          <td class="t-mono-sm uppercase" style="color: var(--on-surface-variant);">{{ $origin }}</td>
           <td class="t-mono-md tabular-nums">{{ lang.FormatNumber 0 $p.WordCount }}</td>
         </tr>
         {{- else -}}
         <tr>
-          <td colspan="5" class="usg-empty-row">No entries recorded.</td>
+          <td colspan="4" class="usg-empty-row">No entries recorded.</td>
         </tr>
         {{- end -}}
       </tbody>
@@ -81,7 +76,6 @@
     {{- range $i, $p := $pages -}}
     {{- $kind := $p.Params.kind | default "essay" | lower -}}
     {{- $badgeLabel := cond (eq $kind "writeup") "WRITEUP" "ESSAY" -}}
-    {{- $origin := $p.Params.origin | default site.Params.origin | default "tortel.li" -}}
     <article data-kind="{{ $kind }}" data-url="{{ $p.RelPermalink }}" class="usg-mobile-card{{ if ge $i $pageSize }} hidden{{ end }}">
       <div class="usg-mobile-card-top">
         <span class="usg-badge {{ if eq $kind "writeup" }}usg-badge-writeup{{ else }}usg-badge-essay{{ end }}">{{ $badgeLabel }}</span>
@@ -90,7 +84,6 @@
       <h3 class="t-title-md">
         <a href="{{ $p.RelPermalink }}" class="usg-row-link">{{ $p.Title }}</a>
       </h3>
-      <span class="t-mono-sm uppercase" style="color: var(--on-surface-variant);">{{ $origin }}</span>
     </article>
     {{- else -}}
     <div class="usg-empty-row">No entries recorded.</div>
