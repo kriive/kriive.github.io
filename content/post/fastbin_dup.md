@@ -67,7 +67,24 @@ This roughly translates to the following scheme. It is not complete, since
 `main_arena` has many more fields, but they are not relevant to our 
 discussion now. 
 
-![A table representing the struct main_arena](/main_arena_partial_layout.svg)
+<div class="prose-table-wrap">
+<table class="mem-table">
+<thead>
+<tr><th>Offset</th><th>+0x00</th><th>+0x04</th><th>+0x08</th><th>+0x0c</th></tr>
+</thead>
+<tbody>
+<tr><td>+0x00</td><td>mutex</td><td>flags</td><td>have_fastchunks</td><td class="mem-pad">pad</td></tr>
+<tr><td>+0x10</td><td colspan="2">0x20</td><td colspan="2">0x30</td></tr>
+<tr><td>+0x20</td><td colspan="2">0x40</td><td colspan="2">0x50</td></tr>
+<tr><td>+0x30</td><td colspan="2">0x60</td><td colspan="2">0x70</td></tr>
+<tr><td>+0x40</td><td colspan="2">0x80</td><td colspan="2">0x90</td></tr>
+<tr><td>+0x50</td><td colspan="2">0xa0</td><td colspan="2">0xb0</td></tr>
+<tr><td>+0x60</td><td colspan="2">top</td><td colspan="2">last_remainder</td></tr>
+<tr><td>+0x70</td><td colspan="2">...</td><td colspan="2">...</td></tr>
+</tbody>
+</table>
+</div>
+
 If you're curious about the actual fields contained in the
 `malloc_state` struct, you can check them out
 [in the source code](https://elixir.bootlin.com/glibc/glibc-2.31/source/malloc/malloc.c#L1824).
@@ -79,7 +96,67 @@ chunk indicates that no further chunks are linked into the list.
 
 Please also note how malloc pointers point eight bytes before the size field.
 
-![A picture representing how the fastbin list looks like](/fastbin.svg)
+<figure class="figure">
+<div class="figure-bar"><span class="label">FIG. 01 - FASTBIN 0x20 LIST</span></div>
+<div class="figure-media figure-scroll">
+<svg class="schematic-svg" viewBox="0 0 864 208" role="img" aria-label="Singly linked list of three freed 0x20 chunks in a fastbin">
+  <defs>
+    <marker id="fastbin-arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 0 1.5 L 9 5 L 0 8.5 z" fill="var(--accent)"/>
+    </marker>
+  </defs>
+  <text x="48" y="22" text-anchor="middle" font-size="10" font-weight="600" letter-spacing="0.5" fill="var(--muted)">MAIN_ARENA</text>
+  <rect x="16" y="34" width="64" height="34" fill="var(--surface-alt)" stroke="var(--primary)" stroke-width="1" shape-rendering="crispEdges"/>
+  <text x="48" y="51" text-anchor="middle" dominant-baseline="central" font-size="12" font-weight="600" fill="var(--ink)">0x20</text>
+  <text x="128" y="68" font-size="10" font-weight="700" letter-spacing="0.6" fill="var(--accent)">HEAD</text>
+  <g>
+    <rect x="128" y="78" width="104" height="32" fill="var(--surface-alt)" stroke="none"/>
+    <path d="M 128 110 V 78 H 232" fill="none" stroke="var(--rule)" stroke-width="1" stroke-dasharray="4 3"/>
+    <rect x="232" y="78" width="62" height="32" fill="var(--surface-alt)" stroke="var(--rule)" stroke-width="1" shape-rendering="crispEdges"/>
+    <rect x="294" y="78" width="42" height="32" fill="var(--surface-alt)" stroke="var(--rule)" stroke-width="1" shape-rendering="crispEdges"/>
+    <rect x="128" y="110" width="104" height="32" fill="var(--surface-bar)" stroke="var(--rule)" stroke-width="1" shape-rendering="crispEdges"/>
+    <rect x="232" y="110" width="104" height="32" fill="var(--surface)" stroke="var(--rule)" stroke-width="1" shape-rendering="crispEdges"/>
+    <rect x="128" y="142" width="104" height="32" fill="var(--surface)" stroke="var(--rule)" stroke-width="1" shape-rendering="crispEdges"/>
+    <path d="M 232 78 H 336 V 142 H 232 V 174 H 128 V 110 H 232 Z" fill="none" stroke="var(--primary)" stroke-width="1" shape-rendering="crispEdges"/>
+    <text x="263" y="94" text-anchor="middle" dominant-baseline="central" font-size="12" font-weight="500" fill="var(--ink)">size</text>
+    <text x="315" y="94" text-anchor="middle" dominant-baseline="central" font-size="11" font-weight="500" fill="var(--muted)">flags</text>
+    <text x="180" y="126" text-anchor="middle" dominant-baseline="central" font-size="12" font-weight="600" fill="var(--accent)">fd</text>
+  </g>
+  <g>
+    <rect x="380" y="78" width="104" height="32" fill="var(--surface-alt)" stroke="none"/>
+    <path d="M 380 110 V 78 H 484" fill="none" stroke="var(--rule)" stroke-width="1" stroke-dasharray="4 3"/>
+    <rect x="484" y="78" width="62" height="32" fill="var(--surface-alt)" stroke="var(--rule)" stroke-width="1" shape-rendering="crispEdges"/>
+    <rect x="546" y="78" width="42" height="32" fill="var(--surface-alt)" stroke="var(--rule)" stroke-width="1" shape-rendering="crispEdges"/>
+    <rect x="380" y="110" width="104" height="32" fill="var(--surface-bar)" stroke="var(--rule)" stroke-width="1" shape-rendering="crispEdges"/>
+    <rect x="484" y="110" width="104" height="32" fill="var(--surface)" stroke="var(--rule)" stroke-width="1" shape-rendering="crispEdges"/>
+    <rect x="380" y="142" width="104" height="32" fill="var(--surface)" stroke="var(--rule)" stroke-width="1" shape-rendering="crispEdges"/>
+    <path d="M 484 78 H 588 V 142 H 484 V 174 H 380 V 110 H 484 Z" fill="none" stroke="var(--primary)" stroke-width="1" shape-rendering="crispEdges"/>
+    <text x="515" y="94" text-anchor="middle" dominant-baseline="central" font-size="12" font-weight="500" fill="var(--ink)">size</text>
+    <text x="567" y="94" text-anchor="middle" dominant-baseline="central" font-size="11" font-weight="500" fill="var(--muted)">flags</text>
+    <text x="432" y="126" text-anchor="middle" dominant-baseline="central" font-size="12" font-weight="600" fill="var(--accent)">fd</text>
+  </g>
+  <g>
+    <rect x="632" y="78" width="104" height="32" fill="var(--surface-alt)" stroke="none"/>
+    <path d="M 632 110 V 78 H 736" fill="none" stroke="var(--rule)" stroke-width="1" stroke-dasharray="4 3"/>
+    <rect x="736" y="78" width="62" height="32" fill="var(--surface-alt)" stroke="var(--rule)" stroke-width="1" shape-rendering="crispEdges"/>
+    <rect x="798" y="78" width="42" height="32" fill="var(--surface-alt)" stroke="var(--rule)" stroke-width="1" shape-rendering="crispEdges"/>
+    <rect x="632" y="110" width="104" height="32" fill="var(--surface-bar)" stroke="var(--rule)" stroke-width="1" shape-rendering="crispEdges"/>
+    <rect x="736" y="110" width="104" height="32" fill="var(--surface)" stroke="var(--rule)" stroke-width="1" shape-rendering="crispEdges"/>
+    <rect x="632" y="142" width="104" height="32" fill="var(--surface)" stroke="var(--rule)" stroke-width="1" shape-rendering="crispEdges"/>
+    <path d="M 736 78 H 840 V 142 H 736 V 174 H 632 V 110 H 736 Z" fill="none" stroke="var(--primary)" stroke-width="1" shape-rendering="crispEdges"/>
+    <text x="767" y="94" text-anchor="middle" dominant-baseline="central" font-size="12" font-weight="500" fill="var(--ink)">size</text>
+    <text x="819" y="94" text-anchor="middle" dominant-baseline="central" font-size="11" font-weight="500" fill="var(--muted)">flags</text>
+    <text x="684" y="126" text-anchor="middle" dominant-baseline="central" font-size="12" font-weight="600" fill="var(--muted)">0x00</text>
+  </g>
+  <path d="M 48 68 L 48 94 L 125 94" fill="none" stroke="var(--accent)" stroke-width="1.5" marker-end="url(#fastbin-arrow)"/>
+  <circle cx="180" cy="110" r="2.5" fill="var(--accent)"/>
+  <path d="M 180 110 L 180 32 L 358 32 L 358 94 L 377 94" fill="none" stroke="var(--accent)" stroke-width="1.5" marker-end="url(#fastbin-arrow)"/>
+  <circle cx="432" cy="110" r="2.5" fill="var(--accent)"/>
+  <path d="M 432 110 L 432 32 L 610 32 L 610 94 L 629 94" fill="none" stroke="var(--accent)" stroke-width="1.5" marker-end="url(#fastbin-arrow)"/>
+</svg>
+</div>
+<figcaption class="figure-caption">Layout of a 0x20 fastbin singly linked list with three freed chunks.</figcaption>
+</figure>
 
 ## When does a chunk get linked into a fastbin?
 In GLIBCs that **do not have support for `tcache`** or have been compiled 

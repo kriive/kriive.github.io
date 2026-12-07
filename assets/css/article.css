@@ -86,11 +86,18 @@
 .prose blockquote cite { font-style: normal; font-size: 13px; font-weight: 600; color: var(--muted); }
 .prose hr { margin: var(--s1) 0; border: 0; border-top: 1px solid var(--rule); }
 
-.prose table { width: 100%; border-collapse: collapse; text-align: left; border: 1px solid var(--primary); background-color: var(--surface); display: block; overflow-x: auto; }
+.prose-table-wrap { width: 100%; overflow-x: auto; border: 1px solid var(--primary); background-color: var(--surface); }
+.prose table { width: 100%; border-collapse: collapse; text-align: left; background-color: var(--surface); }
+.prose > table { border: 1px solid var(--primary); }
+.prose-table-wrap table { border: 0; }
 .prose thead { background-color: var(--surface-alt); border-bottom: 1px solid var(--primary); }
 .prose th { padding: var(--s2) var(--s3); border-right: 1px solid var(--rule); font-size: 11px; font-weight: 600; line-height: 14px; letter-spacing: 0.6px; text-transform: uppercase; color: var(--muted); }
 .prose td { padding: var(--s2) var(--s3); border-top: 1px solid var(--rule); border-right: 1px solid var(--rule); font-size: 13px; line-height: 18px; }
 .prose th:last-child, .prose td:last-child { border-right: 0; }
+
+.mem-table th, .mem-table td { text-align: center; font-variant-numeric: tabular-nums; }
+.mem-table th:first-child, .mem-table td:first-child { text-align: left; color: var(--muted); width: 5.5rem; white-space: nowrap; }
+.mem-table .mem-pad { color: var(--muted); background-color: var(--surface-alt); }
 
 /* Framed Figures */
 .figure { display: block; margin: 0; border: 1px solid var(--primary); background-color: var(--surface-alt); }
@@ -98,6 +105,8 @@
 .figure-bar { padding: var(--s1) var(--s3); border-bottom: 1px solid var(--primary); background-color: var(--surface-bar); display: flex; align-items: center; }
 .figure-media { display: block; background-color: var(--surface); }
 .figure-media img { display: block; width: 100%; max-width: 100%; height: auto; }
+.figure-scroll { overflow-x: auto; }
+.schematic-svg { display: block; width: 100%; min-width: 640px; height: auto; font-family: var(--mono); }
 .figure-caption { display: block; padding: var(--s2) var(--s3); border-top: 1px solid var(--primary); background-color: var(--surface); font-size: 14px; line-height: 22px; }
 
 /* Split-Gutter Code Blocks */
