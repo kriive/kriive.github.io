@@ -1,6 +1,8 @@
 ---
 title: "Malloc internals: chunks"
 date: 2022-08-30T12:45:11+02:00
+kind: "essay"
+description: "Notes on glibc malloc chunk layout, size flags, and how freed user buffers turn into allocator metadata."
 ---
 Since last year I'm involved in infosec, and I co-founded the
 [havce](https://havce.it) CTF team with some of the colleagues that attended

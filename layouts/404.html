@@ -1,0 +1,22 @@
+{{- define "header" -}}
+<header class="usg-frame">
+  {{- partial "topbar.html" . -}}
+  <div class="usg-backbar">
+    <a href="{{ site.Home.RelPermalink }}" class="usg-backlink">
+      <svg class="usg-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="square" stroke-linejoin="miter" aria-hidden="true">
+        <path d="M19 12H5M11 6l-6 6 6 6"/>
+      </svg>
+      <span>Back to Index</span>
+    </a>
+  </div>
+</header>
+{{- end -}}
+
+{{- define "main" -}}
+<section class="usg-404" aria-label="Not found">
+  <span class="usg-badge usg-badge-writeup">ERR // 404</span>
+  <h1 class="t-display-lg">Page not found</h1>
+  <p class="t-body-lead">The requested address does not resolve to an indexed document or writeup on {{ site.Title }}.</p>
+  <a href="{{ site.Home.RelPermalink }}" class="usg-btn usg-btn-primary">← BACK TO INDEX</a>
+</section>
+{{- end -}}

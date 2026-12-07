@@ -1,6 +1,8 @@
 ---
 title: "filepath.Clean: terms and conditions apply"
 date: 2023-09-01T15:00:00+02:00
+kind: "essay"
+description: "Why calling filepath.Clean alone fails to prevent path traversal in Go, and the one-character fix that makes it safe."
 ---
 At least once in their career, every Go programmer had to write code that 
 interacted with the filesystem. For example, if our application needed

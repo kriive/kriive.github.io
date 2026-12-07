@@ -1,6 +1,8 @@
 ---
 title: "Unauthenticated RCE on a RIGOL oscilloscope"
 date: 2023-02-08T14:59:51+01:00
+kind: "writeup"
+description: "Unpacking MSO5000 firmware, emulating the web control binary with QEMU, and chaining command injection to root RCE."
 ---
 I work in a company that uses custom electronic boards, so there are plenty of instruments floating around that electrical engineers employ to debug faulty connections and solderings.
 

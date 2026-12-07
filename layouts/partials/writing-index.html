@@ -1,0 +1,114 @@
+{{- $pages := .pages -}}
+{{- $pageSize := .pageSize | default 10 -}}
+{{- $heading := .heading | default "WRITING" -}}
+{{- $total := len $pages -}}
+{{- $writeups := len (where $pages "Params.kind" "writeup") -}}
+{{- $essays := len (where $pages "Params.kind" "essay") -}}
+{{- $totalPages := 1 -}}
+{{- if gt $total 0 -}}
+  {{- $totalPages = div (add $total (sub $pageSize 1)) $pageSize -}}
+{{- end -}}
+{{- $initialEnd := cond (lt $total $pageSize) $total $pageSize -}}
+{{- $initialStart := cond (gt $total 0) 1 0 -}}
+<section id="writing-index" data-page-size="{{ $pageSize }}" aria-label="Writing index" class="usg-index-section">
+  <div class="usg-index-header">
+    <h2 class="t-headline-md uppercase">{{ $heading }}</h2>
+    <div class="usg-filter-group" role="group" aria-label="Filter entries by type">
+      <button type="button" data-filter="all" aria-pressed="true" class="filter-btn usg-btn usg-filter-btn is-active">
+        <span>ALL</span>
+        <span class="tabular-nums">[{{ printf "%02d" $total }}]</span>
+      </button>
+      <button type="button" data-filter="writeup" aria-pressed="false" class="filter-btn usg-btn usg-filter-btn">
+        <span>WRITEUPS</span>
+        <span class="tabular-nums">[{{ printf "%02d" $writeups }}]</span>
+      </button>
+      <button type="button" data-filter="essay" aria-pressed="false" class="filter-btn usg-btn usg-filter-btn">
+        <span>ESSAYS</span>
+        <span class="tabular-nums">[{{ printf "%02d" $essays }}]</span>
+      </button>
+    </div>
+  </div>
+
+  <!-- Desktop Table -->
+  <div class="usg-table-wrap">
+    <table class="usg-table">
+      <thead>
+        <tr>
+          <th scope="col" tabindex="0" aria-sort="descending" data-sort-col="date" data-col-idx="0" class="usg-col-date">
+            DATE<span class="sort-ind"> ▼</span>
+          </th>
+          <th scope="col" tabindex="0" aria-sort="none" data-sort-col="class" data-col-idx="1" class="usg-col-class">
+            CLASS<span class="sort-ind"></span>
+          </th>
+          <th scope="col" tabindex="0" aria-sort="none" data-sort-col="title" data-col-idx="2">
+            TITLE<span class="sort-ind"></span>
+          </th>
+          <th scope="col" tabindex="0" aria-sort="none" data-sort-col="origin" data-col-idx="3" class="usg-col-origin">
+            ORIGIN<span class="sort-ind"></span>
+          </th>
+          <th scope="col" tabindex="0" aria-sort="none" data-sort-col="words" data-col-idx="4" class="usg-col-words">
+            WORDS<span class="sort-ind"></span>
+          </th>
+        </tr>
+      </thead>
+      <tbody id="post-rows">
+        {{- range $i, $p := $pages -}}
+        {{- $kind := $p.Params.kind | default "essay" | lower -}}
+        {{- $badgeLabel := cond (eq $kind "writeup") "WRITEUP" "ESSAY" -}}
+        {{- $origin := $p.Params.origin | default site.Params.origin | default "tortel.li" -}}
+        <tr data-kind="{{ $kind }}" data-url="{{ $p.RelPermalink }}"{{ if ge $i $pageSize }} class="hidden"{{ end }}>
+          <td class="t-mono-md tabular-nums">{{ $p.Date.Format "2006-01-02" }}</td>
+          <td>
+            <span class="usg-badge {{ if eq $kind "writeup" }}usg-badge-writeup{{ else }}usg-badge-essay{{ end }}">{{ $badgeLabel }}</span>
+          </td>
+          <td>
+            <a href="{{ $p.RelPermalink }}" class="usg-row-link">{{ $p.Title }}</a>
+          </td>
+          <td class="t-mono-sm uppercase" style="color: var(--on-surface-variant);">{{ $origin }}</td>
+          <td class="t-mono-md tabular-nums">{{ lang.FormatNumber 0 $p.WordCount }}</td>
+        </tr>
+        {{- else -}}
+        <tr>
+          <td colspan="5" class="usg-empty-row">No entries recorded.</td>
+        </tr>
+        {{- end -}}
+      </tbody>
+    </table>
+  </div>
+
+  <!-- Mobile Stacked Cards -->
+  <div id="mobile-post-list" class="usg-mobile-list">
+    {{- range $i, $p := $pages -}}
+    {{- $kind := $p.Params.kind | default "essay" | lower -}}
+    {{- $badgeLabel := cond (eq $kind "writeup") "WRITEUP" "ESSAY" -}}
+    {{- $origin := $p.Params.origin | default site.Params.origin | default "tortel.li" -}}
+    <article data-kind="{{ $kind }}" data-url="{{ $p.RelPermalink }}" class="usg-mobile-card{{ if ge $i $pageSize }} hidden{{ end }}">
+      <div class="usg-mobile-card-top">
+        <span class="usg-badge {{ if eq $kind "writeup" }}usg-badge-writeup{{ else }}usg-badge-essay{{ end }}">{{ $badgeLabel }}</span>
+        <span class="usg-mobile-card-meta">{{ $p.Date.Format "2006-01-02" }} - {{ lang.FormatNumber 0 $p.WordCount }}W</span>
+      </div>
+      <h3 class="t-title-md">
+        <a href="{{ $p.RelPermalink }}" class="usg-row-link">{{ $p.Title }}</a>
+      </h3>
+      <span class="t-mono-sm uppercase" style="color: var(--on-surface-variant);">{{ $origin }}</span>
+    </article>
+    {{- else -}}
+    <div class="usg-empty-row">No entries recorded.</div>
+    {{- end -}}
+  </div>
+
+  <!-- Pagination Bar -->
+  <nav id="pagination-bar" aria-label="Pagination" class="usg-pagination">
+    <span id="page-status-desktop" class="usg-page-status usg-page-status-desktop">{{ printf "%02d" $initialStart }}–{{ printf "%02d" $initialEnd }} OF {{ printf "%02d" $total }} - PAGE 01 / {{ printf "%02d" $totalPages }}</span>
+    <span id="page-status-mobile" class="usg-page-status usg-page-status-mobile">PAGE 01 / {{ printf "%02d" $totalPages }}</span>
+    <div class="usg-page-controls">
+      <button type="button" id="page-prev-btn" class="usg-btn" disabled>← PREV</button>
+      <div id="page-nums" class="usg-page-nums">
+        {{- range seq $totalPages }}
+        <button type="button" data-page="{{ . }}" class="usg-btn tabular-nums{{ if eq . 1 }} is-active{{ end }}"{{ if eq . 1 }} aria-current="page"{{ end }}>{{ printf "%02d" . }}</button>
+        {{- end }}
+      </div>
+      <button type="button" id="page-next-btn" class="usg-btn"{{ if le $totalPages 1 }} disabled{{ end }}>NEXT →</button>
+    </div>
+  </nav>
+</section>

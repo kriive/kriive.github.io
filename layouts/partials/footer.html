@@ -1,0 +1,26 @@
+{{- $commit := "" -}}
+{{- with os.Getenv "CF_PAGES_COMMIT_SHA" }}{{ $commit = . }}{{ end -}}
+{{- if not $commit -}}
+  {{- with os.Getenv "GITHUB_SHA" }}{{ $commit = . }}{{ end -}}
+{{- end -}}
+{{- if and (not $commit) .GitInfo -}}
+  {{- $commit = .GitInfo.AbbreviatedHash -}}
+{{- end -}}
+{{- if not $commit -}}
+  {{- $latestTime := time.AsTime "1970-01-01T00:00:00Z" -}}
+  {{- range site.Pages -}}
+    {{- if .GitInfo -}}
+      {{- if .GitInfo.AuthorDate.After $latestTime -}}
+        {{- $latestTime = .GitInfo.AuthorDate -}}
+        {{- $commit = .GitInfo.AbbreviatedHash -}}
+      {{- end -}}
+    {{- end -}}
+  {{- end -}}
+{{- end -}}
+{{- if gt (len $commit) 7 -}}
+  {{- $commit = strings.Substr $commit 0 7 -}}
+{{- end -}}
+<footer class="usg-footer">
+  <span class="t-mono-sm uppercase tabular-nums usg-footer-left">BUILD: {{ now.Format "2006-01-02" }}</span>
+  <span class="t-mono-sm uppercase tabular-nums usg-footer-right">COMMIT: {{ if $commit }}{{ upper $commit }}{{ else }}LOCAL{{ end }}</span>
+</footer>
