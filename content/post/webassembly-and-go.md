@@ -4,6 +4,7 @@ date: 2021-07-29T23:24:49+02:00
 kind: "essay"
 description: "Compiling pdfcpu to WebAssembly with Go to unlock password-protected lecture PDFs entirely client-side."
 ---
+## The problem
 This semester in university I had one professor that distributed lectures and other learning material as PDF files.
 
 > Sounds perfect! I can use them and take notes directly on my iPad!

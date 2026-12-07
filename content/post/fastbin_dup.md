@@ -4,6 +4,7 @@ date: 2022-08-30T15:09:57+02:00
 kind: "writeup"
 description: "Adapting the classic glibc fastbin double-free attack to modern allocators with tcache enabled."
 ---
+## Introduction
 While learning the **fastbin dup** attack, all the online resources I found
 made the same assumptions: GLIBC is either compiled without `tcache`
 support, or in one of the exploit steps `calloc` is called instead of 

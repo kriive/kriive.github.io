@@ -4,6 +4,7 @@ date: 2023-02-08T14:59:51+01:00
 kind: "writeup"
 description: "Unpacking MSO5000 firmware, emulating the web control binary with QEMU, and chaining command injection to root RCE."
 ---
+## Reconnaissance
 I work in a company that uses custom electronic boards, so there are plenty of instruments floating around that electrical engineers employ to debug faulty connections and solderings.
 
 One kind of tools used are the oscilloscopes, tools that measure signals and plot them in a graphically understandable way. We have a bunch of them, yet only one model in particular caught my attention, because it has a web interface! 

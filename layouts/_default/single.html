@@ -30,7 +30,10 @@
     {{- if $isPost }}
     <div class="usg-meta-cell">
       <span class="usg-meta-key">Category</span>
-      <span class="usg-badge {{ if eq $kind "writeup" }}usg-badge-writeup{{ else }}usg-badge-essay{{ end }}">{{ $badgeLabel }}</span>
+      <span class="usg-meta-val usg-meta-kind {{ if eq $kind "writeup" }}is-writeup{{ else }}is-essay{{ end }}">
+        <span class="usg-kind-mark" aria-hidden="true"></span>
+        <span>{{ $badgeLabel }}</span>
+      </span>
     </div>
     {{- end }}
     <div class="usg-meta-cell">
